@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>जय भीम युवा कमेटी</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+
+<style>
+body{font-family:sans-serif;}
+
+/* Animation */
+.fade{animation:fade 1s;}
+@keyframes fade{from{opacity:0;}to{opacity:1;}}
+
+.card{
+background:white;
+padding:10px;
+border-radius:12px;
+box-shadow:0 4px 10px rgba(0,0,0,0.1);
+margin-top:10px;
+}
+
+/* Nav */
+.nav{
+position:fixed;
+bottom:0;
+width:100%;
+display:flex;
+justify-content:space-around;
+background:white;
+padding:10px;
+}
+
+/* Dark */
+.dark{background:#0f172a;color:white;}
+
+/* WhatsApp */
+.wa{
+position:fixed;
+bottom:70px;
+right:15px;
+background:#25D366;
+color:white;
+padding:12px;
+border-radius:50%;
+}
+
+/* Toast */
+#toast{
+position:fixed;
+bottom:120px;
+right:10px;
+background:black;
+color:white;
+padding:8px;
+display:none;
+}
+</style>
+</head>
+
+<body class="bg-gray-100">
+
+<!-- LOADER -->
+<div id="loader" class="fixed inset-0 bg-blue-900 flex items-center justify-center z-50">
+<lottie-player src="https://assets10.lottiefiles.com/packages/lf20_usmfx6bp.json"
+background="transparent" speed="1" style="width:150px" loop autoplay>
+</lottie-player>
+</div>
+
+<!-- HOME -->
+<div id="home" class="page fade p-4">
+<h1 class="text-xl font-bold text-center">जय भीम युवा कमेटी</h1>
+<p class="text-center mt-2">Welcome to Official App</p>
+</div>
+
+<!-- TEAM -->
+<div id="team" class="page hidden p-4">
+<h2 class="font-bold">टीम सदस्य</h2>
+
+<div id="members"></div>
+
+<input id="name" placeholder="नाम" class="border p-2 mt-2 w-full">
+<input id="role" placeholder="पद" class="border p-2 mt-2 w-full">
+<input type="file" id="photo" class="border p-2 mt-2 w-full">
+
+<button onclick="addMember()" class="bg-blue-900 text-white p-2 mt-2 w-full">जोड़ें</button>
+</div>
+
+<!-- GALLERY -->
+<div id="gallery" class="page hidden p-4">
+<h2 class="font-bold">गैलरी</h2>
+
+<div id="galleryList" class="grid grid-cols-2 gap-2"></div>
+
+<input type="file" id="file" class="mt-2">
+<button onclick="uploadImage()" class="bg-blue-900 text-white p-2 mt-2 w-full">अपलोड</button>
+</div>
+
+<!-- CONTACT -->
+<div id="contact" class="page hidden p-4">
+<h2 class="font-bold">संपर्क</h2>
+
+<a href="https://wa.me/917318193543"
+class="bg-green-500 text-white px-4 py-2 rounded">
+WhatsApp
+</a>
+</div>
+
+<!-- ABOUT -->
+<div id="about" class="page hidden p-4">
+<h2 class="font-bold">About App</h2>
+<p>यह ऐप जय भीम युवा कमेटी की जानकारी देने के लिए बनाया गया है।</p>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+<button onclick="show('home')">🏠</button>
+<button onclick="show('team')">👥</button>
+<button onclick="show('gallery')">📸</button>
+<button onclick="show('contact')">📞</button>
+<button onclick="show('about')">ℹ️</button>
+<button onclick="toggleDark()">🌙</button>
+</div>
+
+<!-- WhatsApp -->
+<a href="https://wa.me/917318193543" class="wa">💬</a>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+
+// Loader
+window.onload=()=>setTimeout(()=>loader.style.display="none",2000);
+
+// Navigation
+function show(p){
+document.querySelectorAll(".page").forEach(e=>e.classList.add("hidden"));
+document.getElementById(p).classList.remove("hidden");
+}
+
+// Toast
+function toast(msg){
+let t=document.getElementById("toast");
+t.innerText=msg;
+t.style.display="block";
+setTimeout(()=>t.style.display="none",2000);
+}
+
+// Dark Mode
+function toggleDark(){
+document.body.classList.toggle("dark");
+}
+
+// Default Members
+let defaultMembers=[
+{name:"तीरज बाल्मीक",role:"अध्यक्ष",photo:"https://via.placeholder.com/100"},
+{name:"विकास वर्मा",role:"उपाध्यक्ष",photo:"https://via.placeholder.com/100"}
+];
+
+if(!localStorage.getItem("m")){
+localStorage.setItem("m",JSON.stringify(defaultMembers));
+}
+
+// Load Members
+function loadMembers(){
+let data=JSON.parse(localStorage.getItem("m"));
+let div=document.getElementById("members");
+div.innerHTML="";
+
+data.forEach((m,i)=>{
+div.innerHTML+=`
+<div class="card flex justify-between items-center">
+
+<div class="flex gap-3">
+<img src="${m.photo}" class="w-12 h-12 rounded-full">
+<div>
+<b>${m.name}</b><br>
+<small>${m.role}</small>
+</div>
+</div>
+
+<div class="flex gap-2">
+<button onclick="editMember(${i})">✏️</button>
+<button onclick="deleteMember(${i})">❌</button>
+</div>
+
+</div>`;
+});
+}
+
+// Add Member
+function addMember(){
+let n=name.value,r=role.value,f=photo.files[0];
+let reader=new FileReader();
+
+reader.onload=e=>{
+let data=JSON.parse(localStorage.getItem("m"));
+data.push({name:n,role:r,photo:e.target.result});
+localStorage.setItem("m",JSON.stringify(data));
+loadMembers();
+toast("Added");
+}
+if(f) reader.readAsDataURL(f);
+}
+
+// Edit
+function editMember(i){
+let d=JSON.parse(localStorage.getItem("m"));
+let n=prompt("नाम",d[i].name);
+let r=prompt("पद",d[i].role);
+
+if(n&&r){
+d[i].name=n;
+d[i].role=r;
+localStorage.setItem("m",JSON.stringify(d));
+loadMembers();
+toast("Updated");
+}
+}
+
+// Delete
+function deleteMember(i){
+let d=JSON.parse(localStorage.getItem("m"));
+if(confirm("Delete?")){
+d.splice(i,1);
+localStorage.setItem("m",JSON.stringify(d));
+loadMembers();
+toast("Deleted");
+}
+}
+
+// Gallery
+function loadGallery(){
+let data=JSON.parse(localStorage.getItem("g"))||[];
+let div=document.getElementById("galleryList");
+div.innerHTML="";
+data.forEach(x=>{
+div.innerHTML+=`<img src="${x}" class="rounded">`;
+});
+}
+
+function uploadImage(){
+let f=file.files[0];
+let reader=new FileReader();
+
+reader.onload=e=>{
+let d=JSON.parse(localStorage.getItem("g"))||[];
+d.push(e.target.result);
+localStorage.setItem("g",JSON.stringify(d));
+loadGallery();
+toast("Uploaded");
+}
+reader.readAsDataURL(f);
+}
+
+// Init
+loadMembers();
+loadGallery();
+
+</script>
+
+</body>
+</html>
